@@ -3971,6 +3971,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "pdfcraft-view3d"
+version = "0.6.0"
+dependencies = [
+ "pdfcraft-cos",
+ "pdfcraft-model",
+ "serde",
+ "thiserror 2.0.21",
+]
+
+[[package]]
 name = "pdfcraft-web"
 version = "0.6.0"
 dependencies = [

@@ -1347,7 +1347,7 @@ status = "planned"
 commands = []
 tools = []
 evidence = []
-notes = ""
+notes = "crates/view3d builds the U3D node hierarchy (U3dFile::tree). Missing: the panel itself, PRC trees, visibility toggles."
 
 [[feature]]
 id = "view.page-labels-display"
@@ -9699,7 +9699,7 @@ status = "planned"
 commands = []
 tools = []
 evidence = []
-notes = ""
+notes = "Engine groundwork only (crates/view3d): finds 3D annotations, their views and initial view, reads the U3D block structure, and has a software renderer for triangle scenes. Missing: U3D mesh decoding (arithmetic-coded CLOD blocks), PRC, any UI viewer or automation tool."
 
 [[feature]]
 id = "misc.legacy-multimedia"

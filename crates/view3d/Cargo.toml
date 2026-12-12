@@ -1,0 +1,15 @@
+[package]
+name = "pdfcraft-view3d"
+description = "3D annotations in PDF: discovery, views, U3D structure and a software renderer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+pdfcraft-cos = { workspace = true }
+pdfcraft-model = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
