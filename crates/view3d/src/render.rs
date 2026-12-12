@@ -1,4 +1,5 @@
-//! A small software renderer for triangle scenes: z-buffered, flat-shaded with a headlight.
+//! A small software renderer for triangle scenes: z-buffered, flat-shaded with a light near the
+//! camera.
 //!
 //! It runs everywhere the engine runs (desktop, headless automation, WASM) and gives the same
 //! pixels on every machine, which makes it the reference for tests and posters. An interactive
@@ -47,6 +48,18 @@ pub struct Mesh {
     pub positions: Vec<[f32; 3]>,
     pub triangles: Vec<[u32; 3]>,
     pub color: [u8; 3],
+}
+
+impl Mesh {
+    /// An axis-aligned box from `min` to `max`.
+    pub fn cuboid(min: [f32; 3], max: [f32; 3], color: [u8; 3]) -> Self {
+        let positions = (0..8)
+            .map(|i| [if i & 1 == 0 { min[0] } else { max[0] }, if i & 2 == 0 { min[1] } else { max[1] }, if i & 4 == 0 { min[2] } else { max[2] }])
+            .collect();
+        let q = |a: u32, b: u32, c: u32, d: u32| [[a, b, c], [a, c, d]];
+        let triangles = [q(0, 1, 3, 2), q(4, 6, 7, 5), q(0, 4, 5, 1), q(2, 3, 7, 6), q(0, 2, 6, 4), q(1, 5, 7, 3)].concat();
+        Self { positions, triangles, color }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
@@ -124,6 +137,90 @@ impl Camera {
     }
 }
 
+/// A camera that orbits a target point: drag to rotate, pan and zoom.
+#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+pub struct Orbit {
+    pub target: Vec3,
+    pub distance: f64,
+    pub forward: Vec3,
+    pub up: Vec3,
+    pub projection: Projection,
+}
+
+/// `v` rotated by `angle` radians around the unit vector `axis` (Rodrigues' formula).
+fn rotate(v: Vec3, axis: Vec3, angle: f64) -> Vec3 {
+    let (s, c) = angle.sin_cos();
+    let k = cross(axis, v);
+    let d = dot(axis, v) * (1.0 - c);
+    [v[0] * c + k[0] * s + axis[0] * d, v[1] * c + k[1] * s + axis[1] * d, v[2] * c + k[2] * s + axis[2] * d]
+}
+
+impl Orbit {
+    pub const MIN_DISTANCE: f64 = 1e-6;
+    pub const MAX_DISTANCE: f64 = 1e12;
+
+    /// Orbit the point `distance` in front of `camera`.
+    pub fn new(camera: &Camera, distance: f64) -> Result<Self, RenderError> {
+        let forward = normalize(camera.forward).ok_or(RenderError::BadCamera)?;
+        let right = normalize(cross(forward, camera.up)).ok_or(RenderError::BadCamera)?;
+        if !distance.is_finite() || distance <= 0.0 || camera.eye.iter().any(|v| !v.is_finite()) {
+            return Err(RenderError::BadCamera);
+        }
+        let distance = distance.clamp(Self::MIN_DISTANCE, Self::MAX_DISTANCE);
+        let target = [camera.eye[0] + forward[0] * distance, camera.eye[1] + forward[1] * distance, camera.eye[2] + forward[2] * distance];
+        Ok(Self { target, distance, forward, up: cross(right, forward), projection: camera.projection })
+    }
+
+    pub fn camera(&self) -> Camera {
+        let (t, f, d) = (self.target, self.forward, self.distance);
+        Camera { eye: [t[0] - f[0] * d, t[1] - f[1] * d, t[2] - f[2] * d], forward: f, up: self.up, projection: self.projection }
+    }
+
+    /// Turn the camera around the target: `yaw` around its up direction, `pitch` around its
+    /// right direction, both in radians. Non-finite angles are ignored.
+    pub fn rotate(&mut self, yaw: f64, pitch: f64) {
+        if !yaw.is_finite() || !pitch.is_finite() {
+            return;
+        }
+        let f = rotate(self.forward, self.up, yaw);
+        let Some(right) = normalize(cross(f, self.up)) else { return };
+        let (f, up) = (rotate(f, right, pitch), rotate(self.up, right, pitch));
+        if let (Some(f), Some(up)) = (normalize(f), normalize(up)) {
+            self.forward = f;
+            self.up = up;
+        }
+    }
+
+    /// Move the target sideways (`dx`, right) and up (`dy`), in multiples of the distance.
+    pub fn pan(&mut self, dx: f64, dy: f64) {
+        let Some(right) = normalize(cross(self.forward, self.up)) else { return };
+        let (dx, dy) = (dx * self.distance, dy * self.distance);
+        let t = [
+            self.target[0] + right[0] * dx + self.up[0] * dy,
+            self.target[1] + right[1] * dx + self.up[1] * dy,
+            self.target[2] + right[2] * dx + self.up[2] * dy,
+        ];
+        if t.iter().all(|v| v.is_finite()) {
+            self.target = t;
+        }
+    }
+
+    /// Move closer (`factor` < 1) or farther (`factor` > 1). An orthographic scale shrinks or
+    /// grows to match.
+    pub fn zoom(&mut self, factor: f64) {
+        if !factor.is_finite() || factor <= 0.0 {
+            return;
+        }
+        self.distance = (self.distance * factor).clamp(Self::MIN_DISTANCE, Self::MAX_DISTANCE);
+        if let Projection::Orthographic { scale: Some(s) } = self.projection {
+            let s = s / factor;
+            if s.is_finite() && s > 0.0 {
+                self.projection = Projection::Orthographic { scale: Some(s) };
+            }
+        }
+    }
+}
+
 /// An RGBA8 image, rows top to bottom.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Image {
@@ -157,6 +254,10 @@ pub fn render(scene: &Scene, camera: &Camera, width: u32, height: u32, backgroun
     if camera.eye.iter().any(|v| !v.is_finite()) {
         return Err(RenderError::BadCamera);
     }
+    // Lit from just above and left of the camera, so faces at different angles read apart.
+    let light_dir =
+        normalize([forward[0] - 0.5 * up[0] + 0.3 * right[0], forward[1] - 0.5 * up[1] + 0.3 * right[1], forward[2] - 0.5 * up[2] + 0.3 * right[2]])
+            .unwrap_or(forward);
     let (wf, hf) = (f64::from(width), f64::from(height));
     let (center, radius) = scene.bounds().unwrap_or(([0.0; 3], 1.0));
     let near = radius * 1e-6;
@@ -168,9 +269,12 @@ pub fn render(scene: &Scene, camera: &Camera, width: u32, height: u32, backgroun
             Box::new(move |v: Vec3| (v[2] > near).then(|| (wf / 2.0 + v[0] / v[2] * f, hf / 2.0 - v[1] / v[2] * f, 1.0 / v[2])))
         }
         Projection::Orthographic { scale } => {
-            let fit = wf.min(hf) / 2.0 / radius;
-            let s = scale.filter(|s| s.is_finite() && *s > 0.0).unwrap_or(fit);
             let cz = dot(sub(center, camera.eye), forward);
+            // Without a scale, show what a 30° perspective view would at the centre's distance,
+            // so moving the camera closer zooms in; behind the camera, fit the scene.
+            let span = if cz.is_finite() && cz > near { cz * (15f64).to_radians().tan() } else { radius };
+            let fit = wf.min(hf) / 2.0 / span;
+            let s = scale.filter(|s| s.is_finite() && *s > 0.0).unwrap_or(fit);
             Box::new(move |v: Vec3| Some((wf / 2.0 + v[0] * s, hf / 2.0 - v[1] * s, cz - v[2])))
         }
     };
@@ -202,7 +306,7 @@ pub fn render(scene: &Scene, camera: &Camera, width: u32, height: u32, backgroun
                 continue;
             }
             let Some(n) = normalize(cross(sub(world[1], world[0]), sub(world[2], world[0]))) else { continue };
-            let light = 0.25 + 0.75 * dot(n, forward).abs();
+            let light = 0.35 + 0.65 * dot(n, light_dir).abs();
             let shade = |c: u8| (f64::from(c) * light).round().clamp(0.0, 255.0) as u8;
             let color = [shade(mesh.color[0]), shade(mesh.color[1]), shade(mesh.color[2]), 255];
             fill(&screen, color, width, height, &mut rgba, &mut depth);

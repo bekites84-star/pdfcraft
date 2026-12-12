@@ -2123,3 +2123,12 @@ scroll speed	Fast	快
 	Original	原始
 	Greyscale	灰階
 	Black and white	黑白
+	3D content…	3D 內容…
+	3D content	3D 內容
+	This document has no 3D content.	此文件不含 3D 內容。
+	Reset view	重設檢視
+	Model tree	模型樹
+	This 3D format isn't read yet.	尚無法讀取此 3D 格式。
+	Shapes aren't decoded yet, and this model declares no part bounds.	尚未解碼形狀，且此模型未宣告零件邊界。
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	尚未解碼形狀：方塊顯示各零件宣告的邊界。
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	拖曳以旋轉，按住 Shift 拖曳以平移，捲動以縮放。

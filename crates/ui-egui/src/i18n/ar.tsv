@@ -2267,3 +2267,12 @@ scroll speed	Fast	سريعة
 	Original	الأصل
 	Greyscale	تدرج رمادي
 	Black and white	أبيض وأسود
+	3D content…	محتوى ثلاثي الأبعاد…
+	3D content	محتوى ثلاثي الأبعاد
+	This document has no 3D content.	لا يحتوي هذا المستند على محتوى ثلاثي الأبعاد.
+	Reset view	إعادة تعيين العرض
+	Model tree	شجرة النموذج
+	This 3D format isn't read yet.	لا يمكن قراءة هذا التنسيق ثلاثي الأبعاد بعد.
+	Shapes aren't decoded yet, and this model declares no part bounds.	لم يتم فك ترميز الأشكال بعد، ولا يعلن هذا النموذج عن حدود للأجزاء.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	لم يتم فك ترميز الأشكال بعد: تعرض الصناديق الحدود التي يعلنها كل جزء.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	اسحب للتدوير، واسحب مع Shift للتحريك، ومرّر للتكبير.

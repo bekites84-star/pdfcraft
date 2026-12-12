@@ -51,6 +51,7 @@ pub use pdfcraft_forms::{
 pub use pdfcraft_a11y as a11y;
 pub use pdfcraft_edit::{BlockStyle, PageImage, TextBlock, TextLine, first_undrawable, first_undrawable_plain, undrawable_message};
 pub use pdfcraft_measure as measure;
+pub use pdfcraft_view3d as view3d;
 pub use pdfcraft_xfa::Report as XfaLayout;
 
 pub use pdfcraft_edit::{EditableObject, MAX_MOVE_OBJECTS, ObjectKind, ObjectTarget};
@@ -327,6 +328,17 @@ impl Document {
         self.editor.as_ref().and_then(|e| pdfcraft_edit::text_blocks(&e.cos, page).ok()).unwrap_or_default()
     }
 
+    /// The 3D annotations (ISO 32000-2 §13.6), in page order.
+    pub fn annotations_3d(&self) -> Vec<view3d::Annotation3d> {
+        self.editor.as_ref().map(|e| view3d::find(&e.cos)).unwrap_or_default()
+    }
+    /// What can be shown of 3D annotation `index` (of [`Self::annotations_3d`]).
+    pub fn model_3d(&self, index: usize) -> Result<(view3d::Annotation3d, view3d::Model), String> {
+        let e = self.editor.as_ref().ok_or("the document can't be read")?;
+        let a = view3d::find(&e.cos).into_iter().nth(index).ok_or_else(|| format!("there is no 3D annotation {}", index.saturating_add(1)))?;
+        let model = view3d::load(&e.cos, &a).map_err(|e| e.to_string())?;
+        Ok((a, model))
+    }
     /// Saved measurement annotations, calculated from their geometry and PDF scales, plus
     /// the ones that couldn't be read (unsupported formats are skipped, not fatal).
     pub fn measurements(&self) -> Result<measure::Listing, String> {

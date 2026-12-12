@@ -236,6 +236,67 @@ impl View {
     }
 }
 
+/// What can be shown of a 3D annotation.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Model {
+    pub u3d: Option<u3d::U3dFile>,
+    /// The model tree (U3D node hierarchy).
+    pub tree: Vec<u3d::TreeEntry>,
+    /// What to draw. Shapes are not decoded yet, so for U3D data these are boxes for the
+    /// bounds its modifier chains declare; empty when it declares none.
+    pub scene: render::Scene,
+    /// True when `scene` holds stand-in bounding boxes rather than the real shapes.
+    pub placeholder: bool,
+    /// The camera to start from: the initial view's, or one framing the scene.
+    pub orbit: Option<render::Orbit>,
+}
+
+/// Colours for parts, cycled.
+const PART_COLORS: [[u8; 3]; 6] = [[86, 140, 214], [220, 140, 70], [96, 176, 120], [200, 96, 110], [150, 120, 200], [190, 170, 80]];
+
+/// Read an annotation's 3D data into a [`Model`]. A U3D stream that can't be read is an error;
+/// other formats give an empty model.
+pub fn load(doc: &Document, a: &Annotation3d) -> Result<Model, View3dError> {
+    let mut model = Model { u3d: None, tree: Vec::new(), scene: render::Scene::default(), placeholder: false, orbit: None };
+    if a.format == Format::U3d {
+        let file = u3d::parse(&stream_data(doc, a)?)?;
+        model.tree = file.tree();
+        for (i, b) in file.bounds.iter().enumerate() {
+            let fin = |v: &[f32]| v.iter().all(|x| x.is_finite());
+            let (min, max) = match (b.aabb, b.sphere) {
+                (Some(m), _) if fin(&m) && m[0] <= m[3] && m[1] <= m[4] && m[2] <= m[5] => ([m[0], m[1], m[2]], [m[3], m[4], m[5]]),
+                (_, Some(s)) if fin(&s) && s[3] > 0.0 => ([s[0] - s[3], s[1] - s[3], s[2] - s[3]], [s[0] + s[3], s[1] + s[3], s[2] + s[3]]),
+                _ => continue,
+            };
+            if !fin(&min) || !fin(&max) {
+                continue;
+            }
+            model.scene.meshes.push(render::Mesh::cuboid(min, max, PART_COLORS[i % PART_COLORS.len()]));
+        }
+        model.placeholder = true;
+        model.u3d = Some(file);
+    }
+    model.orbit = initial_orbit(a.initial_view.as_ref(), &model.scene);
+    Ok(model)
+}
+
+/// The orbit camera for a view, orbiting its centre of orbit (or the scene's centre); without a
+/// usable view, a camera framing the scene from above the front right, with z up.
+pub fn initial_orbit(view: Option<&View>, scene: &render::Scene) -> Option<render::Orbit> {
+    let (centre, radius) = scene.bounds().unwrap_or(([0.0; 3], 1.0));
+    if let Some(camera) = view.and_then(View::camera) {
+        let to_centre = [centre[0] - camera.eye[0], centre[1] - camera.eye[1], centre[2] - camera.eye[2]];
+        let along = to_centre[0] * camera.forward[0] + to_centre[1] * camera.forward[1] + to_centre[2] * camera.forward[2];
+        let distance = view.and_then(|v| v.center_of_orbit).filter(|d| d.is_finite() && *d > 0.0).unwrap_or(if along > 0.0 { along } else { radius });
+        if let Ok(o) = render::Orbit::new(&camera, distance) {
+            return Some(o);
+        }
+    }
+    let camera = render::Camera::fit(scene, [-1.0, 1.0, -0.8], [0.0, 0.0, 1.0], 30.0).ok()?;
+    let d = [centre[0] - camera.eye[0], centre[1] - camera.eye[1], centre[2] - camera.eye[2]];
+    render::Orbit::new(&camera, (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt()).ok()
+}
+
 /// The decoded data of an annotation's 3D stream, at most [`MAX_3D_BYTES`].
 pub fn stream_data(doc: &Document, a: &Annotation3d) -> Result<Vec<u8>, View3dError> {
     let r = a.stream.ok_or(View3dError::NoStream)?;

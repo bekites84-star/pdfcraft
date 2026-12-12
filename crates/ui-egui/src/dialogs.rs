@@ -74,9 +74,14 @@ fn dialogs(app: &mut PdfCraftApp, ctx: &egui::Context) {
             Dialog::Print => 820.0,
             Dialog::FieldProps | Dialog::BulkFieldProps => 600.0,
             Dialog::About => 780.0,
+            Dialog::View3d => 760.0,
             _ => 520.0,
         });
         match dialog {
+            Dialog::View3d => {
+                close = crate::view3d_ui::body(ui, app);
+                return;
+            }
             Dialog::CreateImages => {
                 let (go, cancel) = crate::create_ui::image_import_body(ui, app);
                 images_now = go;
@@ -1298,6 +1303,7 @@ fn dialogs(app: &mut PdfCraftApp, ctx: &egui::Context) {
         app.props_draft = None;
         app.view_draft = None;
         app.bulk_field_props = None;
+        app.view3d = None;
     } else {
         app.dialog = Some(next);
     }

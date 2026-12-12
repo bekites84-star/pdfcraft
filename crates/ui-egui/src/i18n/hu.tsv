@@ -2245,3 +2245,12 @@ scroll speed	Fast	Gyors
 	Original	Eredeti
 	Greyscale	Szürkeárnyalatos
 	Black and white	Fekete-fehér
+	3D content…	3D-tartalom…
+	3D content	3D-tartalom
+	This document has no 3D content.	Ez a dokumentum nem tartalmaz 3D-tartalmat.
+	Reset view	Nézet visszaállítása
+	Model tree	Modellfa
+	This 3D format isn't read yet.	Ez a 3D-formátum még nem olvasható be.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Az alakzatok még nincsenek dekódolva, és ez a modell nem ad meg alkatrészhatárokat.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Az alakzatok még nincsenek dekódolva: a dobozok az egyes alkatrészek megadott határait mutatják.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Húzással forgatás, Shift+húzással mozgatás, görgetéssel nagyítás.

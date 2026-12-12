@@ -415,3 +415,111 @@ fn bad_input_is_an_error_not_a_crash() {
         let _ = render(&wild, &Camera { projection, ..cam }, 16, 16, BG).unwrap();
     }
 }
+
+// ---- orbit and model loading ----
+
+fn close3(a: [f64; 3], b: [f64; 3]) -> bool {
+    a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-9)
+}
+
+#[test]
+fn orbit_rotates_around_the_target_and_keeps_distance() {
+    let cam = Camera::look_at([0.0, 0.0, -10.0], [0.0; 3], [0.0, 1.0, 0.0], RProjection::Perspective { fov: 30.0 }).unwrap();
+    let mut o = render::Orbit::new(&cam, 10.0).unwrap();
+    assert!(close3(o.target, [0.0; 3]));
+    o.rotate(std::f64::consts::FRAC_PI_2, 0.0);
+    let c = o.camera();
+    assert!(close3(c.eye, [10.0, 0.0, 0.0]) || close3(c.eye, [-10.0, 0.0, 0.0]), "{:?}", c.eye);
+    o.rotate(0.3, -0.7);
+    let e = o.camera().eye;
+    assert!(((e[0] * e[0] + e[1] * e[1] + e[2] * e[2]).sqrt() - 10.0).abs() < 1e-9);
+    o.pan(0.1, 0.0);
+    assert!(!close3(o.target, [0.0; 3]));
+    o.zoom(0.5);
+    assert!((o.distance - 5.0).abs() < 1e-12);
+    for bad in [f64::NAN, f64::INFINITY, 0.0, -1.0] {
+        let before = o;
+        o.zoom(bad);
+        if !bad.is_finite() {
+            o.rotate(bad, 0.0);
+            o.pan(bad, 0.0);
+        }
+        assert_eq!(o, before);
+    }
+    o.zoom(1e-300);
+    assert_eq!(o.distance, render::Orbit::MIN_DISTANCE);
+    assert!(render::Orbit::new(&cam, f64::NAN).is_err());
+}
+
+#[test]
+fn orthographic_zoom_scales() {
+    let cam = Camera::look_at([0.0, 0.0, -10.0], [0.0; 3], [0.0, 1.0, 0.0], RProjection::Orthographic { scale: Some(4.0) }).unwrap();
+    let mut o = render::Orbit::new(&cam, 10.0).unwrap();
+    o.zoom(0.5);
+    assert_eq!(o.projection, RProjection::Orthographic { scale: Some(8.0) });
+    // Without a scale, moving closer still makes the scene larger.
+    let scene = Scene { meshes: vec![Mesh::cuboid([-1.0; 3], [1.0; 3], [1, 2, 3])] };
+    let painted = |o: &render::Orbit| {
+        let img = render(&scene, &o.camera(), 64, 64, BG).unwrap();
+        img.rgba.chunks(4).filter(|p| *p != BG).count()
+    };
+    let mut o = render::Orbit::new(&Camera { projection: RProjection::Orthographic { scale: None }, ..cam }, 10.0).unwrap();
+    let far = painted(&o);
+    o.zoom(0.5);
+    assert!(painted(&o) > far);
+}
+
+fn sample_with_bounds() -> Vec<u8> {
+    let mut d = Vec::new();
+    s(&mut d, "Body");
+    u(&mut d, 0);
+    u(&mut d, 2); // axis-aligned bounding box present
+    for v in [0f32, 0., 0., 2., 1., 1.] {
+        d.extend(v.to_le_bytes());
+    }
+    pad(&mut d);
+    u(&mut d, 1);
+    d.extend(node(0xFFFF_FF22, "Body", Some(""), Some("BodyMesh")));
+    let mut f = sample_u3d();
+    f.extend(block(0xFFFF_FF14, &d));
+    f
+}
+
+#[test]
+fn load_builds_placeholder_boxes_tree_and_camera() {
+    let doc = doc_with("3D", |doc| {
+        let mut d = Dict::new();
+        d.set(b"Subtype".to_vec(), Object::name("U3D"));
+        let s = doc.add(Object::Stream(Stream::flate(d, &sample_with_bounds())));
+        vec![("3DD".into(), Object::Ref(s))]
+    });
+    let a = &find(&doc)[0];
+    let m = load(&doc, a).unwrap();
+    assert!(m.placeholder);
+    // The sample's chains declare one sphere (centre 1,1,1, radius 1) and the Body box.
+    assert_eq!(m.scene.meshes.len(), m.u3d.as_ref().unwrap().bounds.len());
+    assert!(m.scene.meshes.len() >= 2);
+    assert!(m.tree.iter().any(|e| e.name == "Body"));
+    let o = m.orbit.unwrap();
+    let img = render(&m.scene, &o.camera(), 64, 64, BG).unwrap();
+    assert_ne!(img.pixel(32, 32), Some(BG), "the default camera frames the parts");
+}
+
+#[test]
+fn load_uses_the_initial_view_and_rejects_bad_u3d() {
+    let doc = doc_with("3D", |doc| {
+        let s = stream_3d(doc, Some(Object::Int(0)));
+        vec![("3DD".into(), Object::Ref(s))]
+    });
+    let m = load(&doc, &find(&doc)[0]).unwrap();
+    let o = m.orbit.unwrap();
+    assert!(close3(o.camera().eye, [0.0, 0.0, -10.0]));
+    assert_eq!(o.distance, 10.0, "/CO is the orbit distance");
+    let doc = doc_with("3D", |doc| {
+        let mut d = Dict::new();
+        d.set(b"Subtype".to_vec(), Object::name("U3D"));
+        let s = doc.add(Object::Stream(Stream::from_raw(d, b"not u3d".to_vec())));
+        vec![("3DD".into(), Object::Ref(s))]
+    });
+    assert_eq!(load(&doc, &find(&doc)[0]), Err(View3dError::U3d(U3dError::NotU3d)));
+}

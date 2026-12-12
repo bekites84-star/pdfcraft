@@ -2260,3 +2260,12 @@ scroll speed	Fast	Rápida
 	Original	Original
 	Greyscale	Escala de cinza
 	Black and white	Preto e branco
+	3D content…	Conteúdo 3D…
+	3D content	Conteúdo 3D
+	This document has no 3D content.	Este documento não tem conteúdo 3D.
+	Reset view	Redefinir visualização
+	Model tree	Árvore do modelo
+	This 3D format isn't read yet.	Este formato 3D ainda não é lido.
+	Shapes aren't decoded yet, and this model declares no part bounds.	As formas ainda não são decodificadas, e este modelo não declara limites das partes.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	As formas ainda não são decodificadas: as caixas mostram os limites que cada parte declara.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Arraste para girar, Shift+arrastar para mover, role para ampliar.

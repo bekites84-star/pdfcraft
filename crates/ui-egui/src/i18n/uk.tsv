@@ -2268,3 +2268,12 @@ scroll speed	Fast	Швидка
 	Original	Оригінал
 	Greyscale	Відтінки сірого
 	Black and white	Чорно-білий
+	3D content…	3D-вміст…
+	3D content	3D-вміст
+	This document has no 3D content.	У цьому документі немає 3D-вмісту.
+	Reset view	Скинути вигляд
+	Model tree	Дерево моделі
+	This 3D format isn't read yet.	Цей 3D-формат поки не читається.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Форми поки не декодуються, а ця модель не задає меж деталей.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Форми поки не декодуються: паралелепіпеди показують межі, задані кожною деталлю.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Перетягування — обертання, Shift+перетягування — зсув, прокручування — масштаб.

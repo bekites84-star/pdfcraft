@@ -2247,3 +2247,12 @@ scroll speed	Fast	Schnell
 	Original	Original
 	Greyscale	Graustufen
 	Black and white	Schwarzweiß
+	3D content…	3D-Inhalt…
+	3D content	3D-Inhalt
+	This document has no 3D content.	Dieses Dokument enthält keinen 3D-Inhalt.
+	Reset view	Ansicht zurücksetzen
+	Model tree	Modellbaum
+	This 3D format isn't read yet.	Dieses 3D-Format kann noch nicht gelesen werden.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Formen werden noch nicht dekodiert, und dieses Modell gibt keine Teilgrenzen an.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Formen werden noch nicht dekodiert: Quader zeigen die Grenzen, die jedes Teil angibt.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Ziehen zum Drehen, Umschalt-Ziehen zum Verschieben, Scrollen zum Zoomen.

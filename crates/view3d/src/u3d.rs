@@ -74,6 +74,16 @@ pub struct Resource {
     pub positions: Option<u32>,
 }
 
+/// Bounds a modifier chain declares for what it holds (ECMA-363 §9.5.1).
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Bounds {
+    pub name: String,
+    /// Centre x, y, z and radius.
+    pub sphere: Option<[f32; 4]>,
+    /// Minimum x, y, z, then maximum x, y, z.
+    pub aabb: Option<[f32; 6]>,
+}
+
 /// One line of the model tree: a node at a depth below the scene root.
 #[derive(Clone, Debug, PartialEq, Serialize)]
 pub struct TreeEntry {
@@ -92,6 +102,8 @@ pub struct U3dFile {
     pub units_scale: Option<f64>,
     pub nodes: Vec<Node>,
     pub resources: Vec<Resource>,
+    /// Bounds declared by modifier chains, in file order.
+    pub bounds: Vec<Bounds>,
     /// Geometry continuation blocks, which this reader does not decode.
     pub geometry_blocks: usize,
     /// Blocks of types this reader does not interpret (modifiers, priority updates, new types).
@@ -244,14 +256,14 @@ fn interpret(ty: u32, data: &[u8], offset: usize, file: &mut U3dFile, depth: usi
                 return Ok(());
             }
             let mut c = Reader::new(data, offset);
-            c.string()?;
+            let name = c.string()?;
             c.u32()?;
             let attributes = c.u32()?;
-            if attributes & 1 != 0 {
-                c.take(16)?;
-            }
-            if attributes & 2 != 0 {
-                c.take(24)?;
+            let mut floats = |n: usize| -> Result<Vec<f32>, U3dError> { (0..n).map(|_| c.f32()).collect() };
+            let sphere = if attributes & 1 != 0 { <[f32; 4]>::try_from(floats(4)?).ok() } else { None };
+            let aabb = if attributes & 2 != 0 { <[f32; 6]>::try_from(floats(6)?).ok() } else { None };
+            if sphere.is_some() || aabb.is_some() {
+                file.bounds.push(Bounds { name, sphere, aabb });
             }
             c.align4();
             let n = usize::try_from(c.u32()?).unwrap_or(usize::MAX);

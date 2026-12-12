@@ -2255,3 +2255,12 @@ scroll speed	Fast	Hitro
 	Original	Izvirnik
 	Greyscale	Sivine
 	Black and white	Črno-belo
+	3D content…	3D-vsebina…
+	3D content	3D-vsebina
+	This document has no 3D content.	Ta dokument nima 3D-vsebine.
+	Reset view	Ponastavi pogled
+	Model tree	Drevo modela
+	This 3D format isn't read yet.	Tega zapisa 3D še ni mogoče brati.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Oblike še niso dekodirane in ta model ne navaja meja delov.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Oblike še niso dekodirane: kvadri prikazujejo meje, ki jih navaja vsak del.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Vlecite za vrtenje, Shift in vlečenje za premik, drsite za povečavo.

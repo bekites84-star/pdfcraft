@@ -2229,3 +2229,12 @@ scroll speed	Fast	Szybka
 	Original	Oryginał
 	Greyscale	Skala szarości
 	Black and white	Czarno-biały
+	3D content…	Zawartość 3D…
+	3D content	Zawartość 3D
+	This document has no 3D content.	Ten dokument nie zawiera zawartości 3D.
+	Reset view	Resetuj widok
+	Model tree	Drzewo modelu
+	This 3D format isn't read yet.	Ten format 3D nie jest jeszcze odczytywany.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Kształty nie są jeszcze dekodowane, a ten model nie deklaruje granic części.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Kształty nie są jeszcze dekodowane: prostopadłościany pokazują granice deklarowane przez każdą część.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Przeciągnij, aby obrócić, Shift+przeciągnij, aby przesunąć, przewiń, aby powiększyć.

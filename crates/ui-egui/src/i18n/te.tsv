@@ -2166,3 +2166,12 @@ scroll speed	Fast	వేగంగా
 	Original	అసలు
 	Greyscale	గ్రేస్కేల్
 	Black and white	నలుపు తెలుపు
+	3D content…	3D కంటెంట్…
+	3D content	3D కంటెంట్
+	This document has no 3D content.	ఈ పత్రంలో 3D కంటెంట్ లేదు.
+	Reset view	వీక్షణను రీసెట్ చేయి
+	Model tree	మోడల్ ట్రీ
+	This 3D format isn't read yet.	ఈ 3D ఫార్మాట్‌ను ఇంకా చదవలేము.
+	Shapes aren't decoded yet, and this model declares no part bounds.	ఆకారాలు ఇంకా డీకోడ్ చేయబడవు, ఈ మోడల్ భాగాల హద్దులను ప్రకటించదు.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	ఆకారాలు ఇంకా డీకోడ్ చేయబడవు: ప్రతి భాగం ప్రకటించిన హద్దులను పెట్టెలు చూపుతాయి.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	తిప్పడానికి లాగండి, జరపడానికి Shift తో లాగండి, జూమ్ చేయడానికి స్క్రోల్ చేయండి.

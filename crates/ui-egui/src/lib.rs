@@ -54,6 +54,7 @@ mod search_ui;
 mod sign_ui;
 mod stamps_ui;
 mod standards_ui;
+mod view3d_ui;
 mod zoom_snap;
 /// Header & footer / watermark / background dialog types (tests and automation).
 pub mod marks {
@@ -276,6 +277,8 @@ pub enum Dialog {
     RedactSearch,
     RedactProps,
     RedactApply,
+    /// View ▸ 3D content…
+    View3d,
     /// File ▸ Print.
     Print,
     /// File ▸ Revert confirmation.
@@ -532,6 +535,8 @@ pub struct PdfCraftApp {
     pub save_override: Option<String>,
     /// Document Properties ▸ Description fields being edited: (document, Title/Author/Subject/Keywords).
     pub props_draft: Option<(DocId, [String; 4])>,
+    /// The 3D viewer's document, annotation, camera and last frame.
+    pub(crate) view3d: Option<view3d_ui::State>,
     /// Document Properties ▸ Initial View (and reading options) being edited.
     pub view_draft: Option<(DocId, pdfcraft_engine::InitialView)>,
     /// Files picked asynchronously for combine / insert (web).
@@ -823,6 +828,7 @@ impl PdfCraftApp {
             close_request: None,
             save_override: None,
             props_draft: None,
+            view3d: None,
             view_draft: None,
             requests: Default::default(),
             #[cfg(not(target_arch = "wasm32"))]
@@ -1337,6 +1343,12 @@ impl PdfCraftApp {
             Some(a) if a >= self.views.len() => Some(self.views.len() - 1),
             other => other,
         };
+    }
+
+    /// The 3D viewer's camera position, while it is open (for tests).
+    #[doc(hidden)]
+    pub fn view3d_eye(&self) -> Option<[f64; 3]> {
+        self.view3d.as_ref().and_then(view3d_ui::State::eye)
     }
 
     pub fn active_ids(&self) -> Option<(usize, DocId)> {
@@ -1890,6 +1902,7 @@ impl PdfCraftApp {
                     "pdfa" => Some(Dialog::PdfA),
                     "signature" => Some(Dialog::Signature),
                     "optimize" => Some(Dialog::Optimize),
+                    "3d" => Some(Dialog::View3d),
                     "sign" | "certify" => {
                         // Sign with a Digital ID for an invisible signature on the current page.
                         let page = self.active.map_or(0, |i| self.views[i].current);

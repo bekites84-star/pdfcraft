@@ -2246,3 +2246,12 @@ scroll speed	Fast	速い
 	Original	オリジナル
 	Greyscale	グレースケール
 	Black and white	白黒
+	3D content…	3D コンテンツ…
+	3D content	3D コンテンツ
+	This document has no 3D content.	この文書には 3D コンテンツがありません。
+	Reset view	ビューをリセット
+	Model tree	モデルツリー
+	This 3D format isn't read yet.	この 3D 形式はまだ読み込めません。
+	Shapes aren't decoded yet, and this model declares no part bounds.	形状はまだデコードされず、このモデルには部品の境界の宣言もありません。
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	形状はまだデコードされません。ボックスは各部品が宣言した境界を示します。
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	ドラッグで回転、Shift+ドラッグで移動、スクロールでズーム。

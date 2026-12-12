@@ -1343,11 +1343,11 @@ title = "3D model tree panel"
 area = "B"
 tier = "P3"
 milestone = "M12"
-status = "planned"
-commands = []
+status = "partial"
+commands = ["view.3d"]
 tools = []
 evidence = []
-notes = "crates/view3d builds the U3D node hierarchy (U3dFile::tree). Missing: the panel itself, PRC trees, visibility toggles."
+notes = "The 3D viewer lists the U3D node hierarchy (U3dFile::tree). Missing: hiding and selecting parts, node properties, PRC trees."
 
 [[feature]]
 id = "view.page-labels-display"
@@ -9695,11 +9695,11 @@ title = "View 3D (U3D/PRC) content"
 area = "N"
 tier = "P3"
 milestone = "M12"
-status = "planned"
-commands = []
+status = "partial"
+commands = ["view.3d"]
 tools = []
 evidence = []
-notes = "Engine groundwork only (crates/view3d): finds 3D annotations, their views and initial view, reads the U3D block structure, and has a software renderer for triangle scenes. Missing: U3D mesh decoding (arithmetic-coded CLOD blocks), PRC, any UI viewer or automation tool."
+notes = "View ▸ 3D content… opens a dialog viewer for 3D annotations: annotation and view pickers (/VA, /DV, /3DV), drag and keyboard orbit, pan and zoom, software rendering (crates/view3d). Shapes are not decoded: U3D parts show as the bounding boxes their modifier chains declare, and PRC is not read. Missing: U3D mesh decoding, PRC, in-place activation on the page, posters, lighting and render modes from the file, an automation tool; untested on Acrobat-made files."
 
 [[feature]]
 id = "misc.legacy-multimedia"

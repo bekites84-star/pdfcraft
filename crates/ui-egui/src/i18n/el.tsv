@@ -2266,3 +2266,12 @@ scroll speed	Fast	Γρήγορη
 	Original	Πρωτότυπο
 	Greyscale	Κλίμακα του γκρι
 	Black and white	Ασπρόμαυρο
+	3D content…	Περιεχόμενο 3D…
+	3D content	Περιεχόμενο 3D
+	This document has no 3D content.	Αυτό το έγγραφο δεν έχει περιεχόμενο 3D.
+	Reset view	Επαναφορά προβολής
+	Model tree	Δέντρο μοντέλου
+	This 3D format isn't read yet.	Αυτή η μορφή 3D δεν διαβάζεται ακόμη.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Τα σχήματα δεν αποκωδικοποιούνται ακόμη και αυτό το μοντέλο δεν δηλώνει όρια τμημάτων.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Τα σχήματα δεν αποκωδικοποιούνται ακόμη: τα κουτιά δείχνουν τα όρια που δηλώνει κάθε τμήμα.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Σύρετε για περιστροφή, Shift+σύρσιμο για μετακίνηση, κύλιση για ζουμ.

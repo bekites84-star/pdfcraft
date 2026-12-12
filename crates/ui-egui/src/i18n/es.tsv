@@ -2297,3 +2297,12 @@ scroll speed	Fast	Rápida
 	Original	Original
 	Greyscale	Escala de grises
 	Black and white	Blanco y negro
+	3D content…	Contenido 3D…
+	3D content	Contenido 3D
+	This document has no 3D content.	Este documento no tiene contenido 3D.
+	Reset view	Restablecer vista
+	Model tree	Árbol del modelo
+	This 3D format isn't read yet.	Este formato 3D aún no se puede leer.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Las formas aún no se decodifican y este modelo no declara límites de piezas.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Las formas aún no se decodifican: las cajas muestran los límites que declara cada pieza.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Arrastra para girar, Mayús+arrastrar para desplazar, usa la rueda para hacer zoom.

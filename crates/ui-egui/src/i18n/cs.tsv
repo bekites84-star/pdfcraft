@@ -2324,3 +2324,12 @@ scroll speed	Fast	Rychlá
 	Original	Originál
 	Greyscale	Stupně šedi
 	Black and white	Černobílé
+	3D content…	3D obsah…
+	3D content	3D obsah
+	This document has no 3D content.	Tento dokument neobsahuje žádný 3D obsah.
+	Reset view	Obnovit pohled
+	Model tree	Strom modelu
+	This 3D format isn't read yet.	Tento 3D formát zatím nelze číst.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Tvary se zatím nedekódují a tento model neudává hranice dílů.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Tvary se zatím nedekódují: kvádry ukazují hranice, které udává každý díl.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Tažením otáčejte, tažením se Shiftem posouvejte, kolečkem přibližujte.

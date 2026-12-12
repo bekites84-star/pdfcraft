@@ -2209,3 +2209,12 @@ scroll speed	Fast	Висока
 	Original	Оригинал
 	Greyscale	Нива на сивото
 	Black and white	Черно-бяло
+	3D content…	3D съдържание…
+	3D content	3D съдържание
+	This document has no 3D content.	Този документ няма 3D съдържание.
+	Reset view	Нулиране на изгледа
+	Model tree	Дърво на модела
+	This 3D format isn't read yet.	Този 3D формат все още не се чете.
+	Shapes aren't decoded yet, and this model declares no part bounds.	Формите все още не се декодират и този модел не обявява граници на частите.
+	Shapes aren't decoded yet: boxes show the bounds each part declares.	Формите все още не се декодират: кутиите показват границите, обявени от всяка част.
+	Drag to rotate, Shift-drag to pan, scroll to zoom.	Плъзнете за завъртане, Shift+плъзгане за преместване, превъртете за мащабиране.

@@ -5,20 +5,21 @@ Layer L4. The engine side of 3D content in PDF: finding 3D annotations, reading 
 ## What it does
 
 - **`find`** lists every 3D annotation (`/Subtype /3D`) in page order. For each one it reports the rectangle, the 3D stream (directly or through a `/3DRef` dictionary), the format (`/Subtype /U3D`, `/PRC` or other), the views of `/VA` and the initial view. The initial view is the annotation's `/3DV`, else the stream's `/DV`, else the first view. Both selectors accept a view dictionary, an index, an internal-name string, and `/F`, `/L` and `/D`. Each view gives its external and internal names, its camera-to-world matrix `/C2W`, its centre-of-orbit distance `/CO` and its projection (`/P`: perspective field of view or orthographic scale). Malformed entries become `warnings` rather than errors.
+- **`load`** turns an annotation into a `Model`: the U3D structure, the model tree, a scene and a starting `Orbit` camera (the initial view's, else one framing the scene). Because shapes are not decoded, the scene holds stand-in boxes for the bounds the U3D modifier chains declare, and `placeholder` says so.
 - **`stream_data`** decodes a 3D stream, up to 256 MiB.
 - **`u3d::parse`** reads the U3D file header (version, profile, character encoding, units scale), then the blocks of the declaration and continuation sections, including blocks nested in modifier chains. It returns:
   - the group, model, light and view nodes, with their parents, transforms and the resource each node shows;
   - the names of mesh, point set, line set, light, view, shader, material, texture and motion resources, and for meshes the declared face and position counts.
 
   **`U3dFile::tree`** turns the node hierarchy into an indented list for a model tree panel.
-- **`render`** draws a `Scene` (triangle meshes with one colour each) into an RGBA image. It uses a z-buffer and flat shading lit from the camera, and gives the same pixels on every machine. **`Camera`** can come from a PDF view (`View::camera`, from `/C2W`: the camera looks along its z axis, with its y axis pointing down), from `look_at`, or from `fit`, which frames the whole scene.
+- **`render`** draws a `Scene` (triangle meshes with one colour each) into an RGBA image. It uses a z-buffer and flat shading lit from the camera, and gives the same pixels on every machine. **`Orbit`** turns, pans and zooms a camera around a target point. **`Camera`** can come from a PDF view (`View::camera`, from `/C2W`: the camera looks along its z axis, with its y axis pointing down), from `look_at`, or from `fit`, which frames the whole scene.
 
 ## What is missing
 
 - **U3D geometry.** The meshes in CLOD base and progressive mesh continuation blocks are arithmetic-coded (ECMA-363 §10). They are counted but not decoded, so no U3D shape can be drawn yet. Point sets, line sets, shaders, materials, textures, lights and animation are also not decoded.
 - **PRC data** (ISO 14739-1). It is identified but not read.
 - **Clipping.** Triangles that reach behind the camera are skipped, not clipped. The renderer has no anti-aliasing, textures, lighting from the file, transparency or render modes (`/RM`), and ignores cross sections (`/SA`) and node overrides (`/NA`).
-- **No interactive viewer or panel yet.** The UI (an egui viewer drawn through `wgpu`, which the app already uses) and the automation tools are still to come. `parity/acrobat-features.toml` keeps `misc.3d-view` and `view.model-tree` as planned until they exist.
+- **The viewer is basic.** View ▸ 3D content… opens a dialog with the annotation and view pickers, the model tree and a viewport: drag rotates, Shift-drag or the secondary button pans, the wheel zooms, and with the viewport focused the arrow keys rotate and + and − zoom. It draws the stand-in boxes, in a dialog rather than in place on the page. Missing: in-place activation (`/AS`, `/3DA`), posters, hiding parts from the tree, and automation tools.
 - **Interoperability is untested.** No 3D file written by Acrobat or another producer has been tried yet. In particular, the reading of plain little-endian values in node and declaration blocks needs checking against such files.
 
 ## Limits

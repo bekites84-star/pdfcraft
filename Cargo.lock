@@ -3729,6 +3729,7 @@ dependencies = [
  "pdfcraft-redact",
  "pdfcraft-render",
  "pdfcraft-sign",
+ "pdfcraft-view3d",
  "pdfcraft-xfa",
  "pdfcraft-xfdf",
  "png 0.18.1",
